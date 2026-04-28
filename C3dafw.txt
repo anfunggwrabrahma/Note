@@ -1,0 +1,145 @@
+#include <stdio.h>
+#include <limits.h>
+#include <time.h>
+
+#define V 5
+#define INF 99999
+
+/*---------- DIJKSTRA ALGORITHM ----------*/
+
+int minDistance(int dist[], int visited[]) {
+    int min = INT_MAX, min_index = -1;
+
+    for (int v = 0; v < V; v++) {
+        if (!visited[v] && dist[v] <= min) {
+            min = dist[v];
+            min_index = v;
+        }
+    }
+
+    return min_index;
+}
+
+void dijkstra(int graph[V][V], int src) {
+    int dist[V];
+    int visited[V];
+
+    for (int i = 0; i < V; i++) {
+        dist[i] = INT_MAX;
+        visited[i] = 0;
+    }
+
+    dist[src] = 0;
+
+    for (int count = 0; count < V - 1; count++) {
+        int u = minDistance(dist, visited);
+
+        if (u == -1)
+            break;
+
+        visited[u] = 1;
+
+        for (int v = 0; v < V; v++) {
+            if (!visited[v] &&
+                graph[u][v] != INF &&
+                dist[u] != INT_MAX &&
+                dist[u] + graph[u][v] < dist[v]) {
+
+                dist[v] = dist[u] + graph[u][v];
+            }
+        }
+    }
+
+    printf("From vertex %d: ", src);
+
+    for (int i = 0; i < V; i++) {
+        if (dist[i] == INT_MAX)
+            printf("INF ");
+        else
+            printf("%3d ", dist[i]);
+    }
+
+    printf("\n");
+}
+
+/*---------- FLOYD WARSHALL ALGORITHM ----------*/
+
+void floydWarshall(int graph[V][V]) {
+    int dist[V][V];
+
+    for (int i = 0; i < V; i++) {
+        for (int j = 0; j < V; j++) {
+            dist[i][j] = graph[i][j];
+        }
+    }
+
+    for (int k = 0; k < V; k++) {
+        for (int i = 0; i < V; i++) {
+            for (int j = 0; j < V; j++) {
+                if (dist[i][k] != INF &&
+                    dist[k][j] != INF &&
+                    dist[i][k] + dist[k][j] < dist[i][j]) {
+
+                    dist[i][j] = dist[i][k] + dist[k][j];
+                }
+            }
+        }
+    }
+
+    printf("\nFloyd Warshall Result:\n");
+
+    for (int i = 0; i < V; i++) {
+        for (int j = 0; j < V; j++) {
+            if (dist[i][j] == INF)
+                printf("INF ");
+            else
+                printf("%3d ", dist[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+/*---------- MAIN FUNCTION ----------*/
+
+int main() {
+    int graph[V][V] = {
+        {0, 10, INF, 30, 100},
+        {INF, 0, 50, INF, INF},
+        {INF, INF, 0, INF, 10},
+        {INF, INF, 20, 0, 60},
+        {INF, INF, INF, INF, 0}
+    };
+
+    clock_t start, end;
+    double cpu_time;
+
+    /*---------- Run Dijkstra for all vertices ----------*/
+
+    printf("Dijkstra (All Pairs using Single Source):\n\n");
+
+    start = clock();
+
+    for (int i = 0; i < V; i++) {
+        dijkstra(graph, i);
+    }
+
+    end = clock();
+
+    cpu_time = ((double)(end - start)) / CLOCKS_PER_SEC;
+
+    printf("\nTime taken by Dijkstra APSP: %f seconds\n", cpu_time);
+
+    /*---------- Run Floyd Warshall ----------*/
+
+    start = clock();
+
+    floydWarshall(graph);
+
+    end = clock();
+
+    cpu_time = ((double)(end - start)) / CLOCKS_PER_SEC;
+
+    printf("\nTime taken by Floyd Warshall: %f seconds\n", cpu_time);
+
+    return 0;
+}

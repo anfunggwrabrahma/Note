@@ -1,0 +1,124 @@
+#include <stdio.h>
+#include <limits.h>
+#include <stdbool.h>
+
+#define MAX 10
+
+int minCost = INT_MAX;
+int V;
+
+/*---------- TSP FUNCTION ----------*/
+
+void tsp(int graph[MAX][MAX], bool visited[],
+         int currPos, int count, int cost, int start) {
+
+    if (count == V && graph[currPos][start] > 0) {
+        int totalCost = cost + graph[currPos][start];
+
+        if (totalCost < minCost) {
+            minCost = totalCost;
+        }
+        return;
+    }
+
+    for (int i = 0; i < V; i++) {
+        if (!visited[i] && graph[currPos][i] > 0) {
+            visited[i] = true;
+
+            tsp(graph, visited, i, count + 1,
+                cost + graph[currPos][i], start);
+
+            visited[i] = false;
+        }
+    }
+}
+
+/*---------- MAIN FUNCTION ----------*/
+
+int main() {
+    int graph[MAX][MAX];
+    bool visited[MAX] = {false};
+
+    printf("Enter number of cities: ");
+    scanf("%d", &V);
+
+    printf("\nEnter cost matrix:\n");
+
+    for (int i = 0; i < V; i++) {
+        for (int j = 0; j < V; j++) {
+            scanf("%d", &graph[i][j]);
+        }
+    }
+
+    visited[0] = true;
+
+    tsp(graph, visited, 0, 1, 0, 0);
+
+    printf("\nTravelling Salesman Problem\n");
+    printf("----------------------------\n");
+    printf("Minimum Travelling Cost : %d\n", minCost);
+
+    printf("\nTime Complexity : O(n!)\n");
+    printf("                : O(%d!)\n", V);
+
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 
+3
+0 10 15
+10 0 20
+15 20 0
+
+4
+0 10 15 20
+10 0 35 25
+15 35 0 30
+20 25 30 0
+
+4
+0 12 10 19
+12 0 8 20
+10 8 0 15
+19 20 15 0
+*/

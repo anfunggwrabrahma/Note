@@ -1,0 +1,192 @@
+#include <stdio.h>
+#include <string.h>
+#include <limits.h>
+#include <time.h>
+
+#define MAX 50
+
+int V;
+
+/*---------- DFS FUNCTION ----------*/
+
+int dfs(int rGraph[MAX][MAX], int s, int t, int visited[], int parent[]) {
+    visited[s] = 1;
+
+    if (s == t)
+        return 1;
+
+    for (int v = 0; v < V; v++) {
+        if (!visited[v] && rGraph[s][v] > 0) {
+            parent[v] = s;
+
+            if (dfs(rGraph, v, t, visited, parent))
+                return 1;
+        }
+    }
+
+    return 0;
+}
+
+/*---------- FORD FULKERSON ALGORITHM ----------*/
+
+int fordFulkerson(int graph[MAX][MAX], int s, int t) {
+    int rGraph[MAX][MAX];
+    int parent[MAX];
+    int max_flow = 0;
+
+    /* Copy original graph into residual graph */
+
+    for (int i = 0; i < V; i++) {
+        for (int j = 0; j < V; j++) {
+            rGraph[i][j] = graph[i][j];
+        }
+    }
+
+    while (1) {
+        int visited[MAX] = {0};
+
+        if (!dfs(rGraph, s, t, visited, parent))
+            break;
+
+        int path_flow = INT_MAX;
+
+        /* Find minimum capacity in the path */
+
+        for (int v = t; v != s; v = parent[v]) {
+            int u = parent[v];
+
+            if (rGraph[u][v] < path_flow)
+                path_flow = rGraph[u][v];
+        }
+
+        /* Update residual capacities */
+
+        for (int v = t; v != s; v = parent[v]) {
+            int u = parent[v];
+
+            rGraph[u][v] -= path_flow;
+            rGraph[v][u] += path_flow;
+        }
+
+        max_flow += path_flow;
+    }
+
+    return max_flow;
+}
+
+/*---------- MAIN FUNCTION ----------*/
+
+int main() {
+    int graph[MAX][MAX];
+    int source, sink;
+    int edges = 0;
+
+    printf("Enter number of vertices: ");
+    scanf("%d", &V);
+
+    printf("\nEnter capacity matrix:\n");
+
+    for (int i = 0; i < V; i++) {
+        for (int j = 0; j < V; j++) {
+            scanf("%d", &graph[i][j]);
+
+            if (graph[i][j] > 0)
+                edges++;
+        }
+    }
+
+    printf("\nEnter source vertex (0 to %d): ", V - 1);
+    scanf("%d", &source);
+
+    printf("Enter sink vertex (0 to %d): ", V - 1);
+    scanf("%d", &sink);
+
+    clock_t start = clock();
+
+    int maxFlow = fordFulkerson(graph, source, sink);
+
+    clock_t end = clock();
+
+    double time_taken = ((double)(end - start)) / CLOCKS_PER_SEC;
+
+    printf("\nFord Fulkerson Algorithm Result\n");
+    printf("--------------------------------\n");
+    printf("Source Vertex   : %d\n", source);
+    printf("Sink Vertex     : %d\n", sink);
+    printf("Maximum Flow    : %d\n", maxFlow);
+    printf("Execution Time  : %f seconds\n", time_taken);
+
+    printf("\nTime Complexity : O(E * max_flow)\n");
+    printf("                : O(%d * %d)\n", edges, maxFlow);
+    printf("                : O(%d)\n", edges * maxFlow);
+
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*4
+0 8 5 0
+0 0 3 9
+0 0 0 7
+0 0 0 0
+
+5
+0 10 8 0 0
+0 0 5 5 0
+0 0 0 10 7
+0 0 0 0 8
+0 0 0 0 0
+
+6
+0 16 13 0 0 0
+0 0 10 12 0 0
+0 4 0 0 14 0
+0 0 9 0 0 20
+0 0 0 7 0 4
+0 0 0 0 0 0
+*/
+
+
